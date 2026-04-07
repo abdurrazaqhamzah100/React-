@@ -1,0 +1,1506 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>React — The UI Revolution</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --orange: #f97316;
+        --orange-light: #fb923c;
+        --orange-glow: #f9731633;
+        --purple: #7c3aed;
+        --purple-light: #a855f7;
+        --purple-dark: #4c1d95;
+        --purple-glow: #7c3aed33;
+        --black: #05030a;
+        --surface: #0f0a1a;
+        --surface2: #160e26;
+        --surface3: #1e1233;
+        --border: rgba(124, 58, 237, 0.2);
+        --border2: rgba(249, 115, 22, 0.2);
+        --text: #f3f0ff;
+        --text2: rgba(243, 240, 255, 0.6);
+        --text3: rgba(243, 240, 255, 0.35);
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: var(--black);
+        color: var(--text);
+        font-family: "Segoe UI", system-ui, sans-serif;
+        overflow-x: hidden;
+      }
+
+      /* ── STARS ── */
+      #stars-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* ── NAV ── */
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        background: rgba(5, 3, 10, 0.85);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 40px;
+      }
+      .nav-logo {
+        font-size: 1.3rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--orange), var(--purple-light));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .nav-links {
+        display: flex;
+        gap: 28px;
+      }
+      .nav-links a {
+        color: var(--text2);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: color 0.2s;
+      }
+      .nav-links a:hover {
+        color: var(--orange);
+      }
+
+      /* ── HERO ── */
+      #hero {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 100px 20px 60px;
+        text-align: center;
+      }
+
+      /* ── 3D ATOM ── */
+      .atom-wrapper {
+        perspective: 900px;
+        width: 280px;
+        height: 280px;
+        margin-bottom: 50px;
+        flex-shrink: 0;
+      }
+      .atom {
+        width: 280px;
+        height: 280px;
+        position: relative;
+        transform-style: preserve-3d;
+        animation: atomSpin 14s linear infinite;
+      }
+      @keyframes atomSpin {
+        from {
+          transform: rotateY(0deg) rotateX(18deg);
+        }
+        to {
+          transform: rotateY(360deg) rotateX(18deg);
+        }
+      }
+      .nucleus {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 56px;
+        height: 56px;
+        margin: -28px 0 0 -28px;
+        background: radial-gradient(
+          circle at 35% 35%,
+          var(--orange-light),
+          #c2410c
+        );
+        border-radius: 50%;
+        box-shadow:
+          0 0 40px var(--orange),
+          0 0 80px var(--orange-glow);
+        animation: nucleusPulse 2.5s ease-in-out infinite;
+      }
+      @keyframes nucleusPulse {
+        0%,
+        100% {
+          box-shadow:
+            0 0 30px var(--orange),
+            0 0 60px var(--orange-glow);
+        }
+        50% {
+          box-shadow:
+            0 0 70px var(--orange),
+            0 0 130px var(--orange-glow);
+        }
+      }
+      .orbit {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        border: 1.5px solid rgba(249, 115, 22, 0.3);
+        border-radius: 50%;
+        transform-origin: center;
+      }
+      .orbit-1 {
+        width: 240px;
+        height: 96px;
+        margin: -48px 0 0 -120px;
+        animation: o1 3.2s linear infinite;
+      }
+      .orbit-2 {
+        width: 240px;
+        height: 96px;
+        margin: -48px 0 0 -120px;
+        animation: o2 3.2s linear infinite;
+      }
+      .orbit-3 {
+        width: 240px;
+        height: 96px;
+        margin: -48px 0 0 -120px;
+        animation: o3 3.2s linear infinite;
+      }
+      @keyframes o1 {
+        from {
+          transform: rotate(0deg) rotateX(72deg);
+        }
+        to {
+          transform: rotate(360deg) rotateX(72deg);
+        }
+      }
+      @keyframes o2 {
+        from {
+          transform: rotate(60deg) rotateX(72deg);
+        }
+        to {
+          transform: rotate(420deg) rotateX(72deg);
+        }
+      }
+      @keyframes o3 {
+        from {
+          transform: rotate(120deg) rotateX(72deg);
+        }
+        to {
+          transform: rotate(480deg) rotateX(72deg);
+        }
+      }
+      .electron {
+        position: absolute;
+        width: 13px;
+        height: 13px;
+        background: var(--orange);
+        border-radius: 50%;
+        top: -6.5px;
+        left: calc(50% - 6.5px);
+        box-shadow:
+          0 0 14px var(--orange),
+          0 0 28px var(--orange-glow);
+      }
+
+      /* ── HERO TEXT ── */
+      .badge {
+        display: inline-block;
+        background: rgba(249, 115, 22, 0.1);
+        border: 1px solid rgba(249, 115, 22, 0.35);
+        color: var(--orange);
+        font-size: 12px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        padding: 6px 20px;
+        border-radius: 20px;
+        margin-bottom: 28px;
+        animation: fadeUp 0.8s ease both;
+      }
+      .hero-title {
+        font-size: clamp(2.6rem, 9vw, 5.5rem);
+        font-weight: 900;
+        line-height: 1.08;
+        background: linear-gradient(
+          135deg,
+          #fff 0%,
+          var(--orange-light) 40%,
+          var(--purple-light) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 22px;
+        animation: fadeUp 0.9s 0.1s ease both;
+      }
+      .hero-sub {
+        font-size: clamp(1rem, 3vw, 1.25rem);
+        color: var(--text2);
+        line-height: 1.75;
+        max-width: 640px;
+        margin: 0 auto 40px;
+        animation: fadeUp 1s 0.2s ease both;
+      }
+      .hero-btns {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        flex-wrap: wrap;
+        animation: fadeUp 1s 0.3s ease both;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, var(--orange), #c2410c);
+        color: #fff;
+        border: none;
+        padding: 15px 36px;
+        border-radius: 50px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 32px var(--orange-glow);
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      .btn-primary:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 48px rgba(249, 115, 22, 0.5);
+      }
+      .btn-secondary {
+        background: rgba(124, 58, 237, 0.15);
+        color: var(--purple-light);
+        border: 1px solid rgba(124, 58, 237, 0.4);
+        padding: 15px 36px;
+        border-radius: 50px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          background 0.2s;
+      }
+      .btn-secondary:hover {
+        transform: translateY(-4px);
+        background: rgba(124, 58, 237, 0.28);
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(32px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .scroll-hint {
+        margin-top: 56px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        opacity: 0.4;
+        animation: bounce 2s infinite;
+      }
+      .scroll-hint span {
+        font-size: 11px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+      .scroll-arrow {
+        width: 18px;
+        height: 18px;
+        border-right: 2px solid var(--orange);
+        border-bottom: 2px solid var(--orange);
+        transform: rotate(45deg);
+      }
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(9px);
+        }
+      }
+
+      /* ── TYPEWRITER ── */
+      #typed-word {
+        border-right: 3px solid var(--orange);
+        animation: blink 0.8s step-end infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          border-color: transparent;
+        }
+        50% {
+          border-color: var(--orange);
+        }
+      }
+
+      /* ── SHARED SECTION ── */
+      .section {
+        position: relative;
+        z-index: 1;
+        padding: 90px 20px;
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+      .section-label {
+        text-align: center;
+        font-size: 11px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--orange);
+        margin-bottom: 14px;
+      }
+      .section-title {
+        text-align: center;
+        font-size: clamp(1.9rem, 5vw, 3.2rem);
+        font-weight: 800;
+        margin-bottom: 18px;
+        background: linear-gradient(135deg, #fff, var(--purple-light));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .section-desc {
+        text-align: center;
+        color: var(--text2);
+        font-size: 1.05rem;
+        max-width: 580px;
+        margin: 0 auto 60px;
+        line-height: 1.75;
+      }
+
+      /* ── GLOW LINE ── */
+      .glow-line {
+        width: 100%;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--orange-glow),
+          var(--purple-glow),
+          transparent
+        );
+      }
+
+      /* ── STATS ── */
+      .stats-bar {
+        position: relative;
+        z-index: 1;
+        background: linear-gradient(
+          135deg,
+          rgba(124, 58, 237, 0.08),
+          rgba(249, 115, 22, 0.06)
+        );
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 52px 32px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 32px;
+        text-align: center;
+        margin: 0 auto;
+        max-width: 960px;
+      }
+      .stat-num {
+        font-size: 3rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, var(--orange), var(--purple-light));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        display: block;
+      }
+      .stat-label {
+        font-size: 0.82rem;
+        color: var(--text3);
+        margin-top: 6px;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+      }
+
+      /* ── FEATURE CARDS ── */
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 34px;
+        transition:
+          transform 0.3s,
+          box-shadow 0.3s,
+          border-color 0.3s;
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      .card.visible {
+        animation: cardIn 0.6s ease forwards;
+      }
+      @keyframes cardIn {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 60px rgba(249, 115, 22, 0.12);
+        border-color: rgba(249, 115, 22, 0.35);
+      }
+      .card-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        margin-bottom: 20px;
+      }
+      .card-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #fff;
+      }
+      .card-text {
+        font-size: 0.91rem;
+        color: var(--text2);
+        line-height: 1.75;
+      }
+
+      /* ── TIMELINE ── */
+      .timeline {
+        position: relative;
+        padding-left: 0;
+      }
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(180deg, var(--orange), var(--purple));
+        transform: translateX(-50%);
+      }
+      .tl-item {
+        position: relative;
+        width: calc(50% - 40px);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 26px 28px;
+        margin-bottom: 36px;
+        opacity: 0;
+        transform: translateX(-40px);
+      }
+      .tl-item.right {
+        margin-left: calc(50% + 40px);
+        transform: translateX(40px);
+      }
+      .tl-item.visible {
+        animation: tlIn 0.6s ease forwards;
+      }
+      .tl-item.right.visible {
+        animation: tlInR 0.6s ease forwards;
+      }
+      @keyframes tlIn {
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      @keyframes tlInR {
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      .tl-dot {
+        position: absolute;
+        top: 28px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--orange);
+        box-shadow: 0 0 16px var(--orange-glow);
+      }
+      .tl-item:not(.right) .tl-dot {
+        right: -48px;
+      }
+      .tl-item.right .tl-dot {
+        left: -48px;
+      }
+
+      .tl-year {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--orange);
+        margin-bottom: 8px;
+      }
+      .tl-title {
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: #fff;
+      }
+      .tl-text {
+        font-size: 0.88rem;
+        color: var(--text2);
+        line-height: 1.7;
+      }
+
+      /* ── PERSON BIO ── */
+      .bio-card {
+        background: var(--surface);
+        border: 1px solid var(--border2);
+        border-radius: 24px;
+        padding: 48px;
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 48px;
+        align-items: start;
+        max-width: 900px;
+        margin: 0 auto;
+      }
+      .bio-avatar {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--purple-dark), var(--orange));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 5rem;
+        box-shadow:
+          0 0 60px var(--purple-glow),
+          0 0 30px var(--orange-glow);
+        flex-shrink: 0;
+      }
+      .bio-name {
+        font-size: 2rem;
+        font-weight: 900;
+        background: linear-gradient(135deg, var(--orange), var(--purple-light));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 6px;
+      }
+      .bio-role {
+        font-size: 0.95rem;
+        color: var(--orange);
+        letter-spacing: 1px;
+        margin-bottom: 20px;
+      }
+      .bio-text {
+        font-size: 0.95rem;
+        color: var(--text2);
+        line-height: 1.8;
+        margin-bottom: 16px;
+      }
+      .bio-tag {
+        display: inline-block;
+        background: rgba(124, 58, 237, 0.15);
+        border: 1px solid rgba(124, 58, 237, 0.3);
+        color: var(--purple-light);
+        font-size: 12px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        margin: 4px 4px 0 0;
+      }
+
+      /* ── CODE BLOCK ── */
+      .code-showcase {
+        background: #080512;
+        border: 1px solid rgba(249, 115, 22, 0.25);
+        border-radius: 20px;
+        overflow: hidden;
+        max-width: 700px;
+        margin: 0 auto;
+      }
+      .code-topbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.03);
+        padding: 14px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+      .dot-r {
+        background: #ff5f57;
+      }
+      .dot-y {
+        background: #ffbd2e;
+      }
+      .dot-g {
+        background: #28c840;
+      }
+      .code-filename {
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--text3);
+        font-family: monospace;
+      }
+      .code-body {
+        padding: 30px;
+        font-family: "Courier New", monospace;
+        font-size: 13.5px;
+        line-height: 1.85;
+        overflow-x: auto;
+      }
+      .kw {
+        color: #c792ea;
+      }
+      .fn {
+        color: #fb923c;
+      }
+      .str {
+        color: #86efac;
+      }
+      .cm {
+        color: #4a4460;
+        font-style: italic;
+      }
+      .tag {
+        color: #f87171;
+      }
+      .attr {
+        color: #fcd34d;
+      }
+      .val {
+        color: #86efac;
+      }
+      .plain {
+        color: #c4b5fd;
+      }
+
+      /* ── PRESENTATION EMBED ── */
+      .embed-wrap {
+        background: var(--surface);
+        border: 1px solid var(--border2);
+        border-radius: 24px;
+        padding: 40px;
+        max-width: 800px;
+        margin: 0 auto;
+        text-align: center;
+      }
+      .embed-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: #fff;
+      }
+      .embed-desc {
+        font-size: 0.9rem;
+        color: var(--text3);
+        margin-bottom: 26px;
+      }
+      .embed-frame {
+        width: 100%;
+        min-height: 360px;
+        border: none;
+        border-radius: 14px;
+        background: #000;
+      }
+
+      /* ── PARTICLES ── */
+      .particle {
+        position: fixed;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+        animation: floatUp linear infinite;
+        opacity: 0;
+      }
+      @keyframes floatUp {
+        0% {
+          transform: translateY(100vh) scale(0);
+          opacity: 0;
+        }
+        10% {
+          opacity: 0.7;
+        }
+        90% {
+          opacity: 0.3;
+        }
+        100% {
+          transform: translateY(-20vh) scale(1.3);
+          opacity: 0;
+        }
+      }
+
+      /* ── FOOTER ── */
+      footer {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        padding: 60px 20px 40px;
+        border-top: 1px solid var(--border);
+        color: var(--text3);
+        font-size: 0.88rem;
+      }
+      footer .foot-logo {
+        font-size: 2rem;
+        margin-bottom: 16px;
+        background: linear-gradient(135deg, var(--orange), var(--purple-light));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        display: inline-block;
+        font-weight: 900;
+      }
+      footer span {
+        color: var(--orange);
+      }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 700px) {
+        nav {
+          padding: 12px 20px;
+        }
+        .nav-links {
+          display: none;
+        }
+        .timeline::before {
+          left: 20px;
+        }
+        .tl-item {
+          width: calc(100% - 50px);
+          margin-left: 50px !important;
+        }
+        .tl-item .tl-dot,
+        .tl-item.right .tl-dot {
+          left: -38px;
+        }
+        .bio-card {
+          grid-template-columns: 1fr;
+          text-align: center;
+        }
+        .bio-avatar {
+          margin: 0 auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stars-canvas"></canvas>
+    <div id="particles"></div>
+
+    <!-- NAV -->
+    <nav>
+      <div class="nav-logo">⚛ React</div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#history">History</a>
+        <a href="#creator">Creator</a>
+        <a href="#code">Code</a>
+        <a href="#presentation">Slides</a>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <div id="hero">
+      <div class="atom-wrapper">
+        <div class="atom">
+          <div class="nucleus"></div>
+          <div class="orbit orbit-1"><div class="electron"></div></div>
+          <div class="orbit orbit-2"><div class="electron"></div></div>
+          <div class="orbit orbit-3"><div class="electron"></div></div>
+        </div>
+      </div>
+
+      <div class="badge">⚛ The JavaScript UI Library</div>
+      <h1 class="hero-title">
+        Build Anything<br />With <span id="typed-word">React</span>
+      </h1>
+      <p class="hero-sub">
+        A declarative, component-based library for building breathtaking user
+        interfaces. Fast, flexible, and loved by millions of developers
+        worldwide.
+      </p>
+      <div class="hero-btns">
+        <button
+          class="btn-primary"
+          onclick="
+            document
+              .getElementById('features')
+              .scrollIntoView({ behavior: 'smooth' })
+          "
+        >
+          Explore Features
+        </button>
+        <button
+          class="btn-secondary"
+          onclick="
+            document
+              .getElementById('history')
+              .scrollIntoView({ behavior: 'smooth' })
+          "
+        >
+          React History
+        </button>
+      </div>
+      <div class="scroll-hint">
+        <span>Scroll</span>
+        <div class="scroll-arrow"></div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div style="position: relative; z-index: 1; padding: 0 20px">
+      <div class="stats-bar">
+        <div>
+          <span class="stat-num" data-target="220">0</span>
+          <div class="stat-label">K+ GitHub Stars</div>
+        </div>
+        <div>
+          <span class="stat-num" data-target="50">0</span>
+          <div class="stat-label">M+ Weekly Downloads</div>
+        </div>
+        <div>
+          <span class="stat-num" data-target="12">0</span>
+          <div class="stat-label">Years of Innovation</div>
+        </div>
+        <div>
+          <span class="stat-num" data-target="99">0</span>
+          <div class="stat-label">% Developer Approval</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glow-line" style="margin-top: 80px"></div>
+
+    <!-- FEATURES -->
+    <div id="features" class="section">
+      <div class="section-label">Core Concepts</div>
+      <h2 class="section-title">Why Developers Love React</h2>
+      <p class="section-desc">
+        React's elegant design philosophy makes building complex UIs
+        surprisingly simple and maintainable.
+      </p>
+      <div class="cards-grid">
+        <div class="card" data-delay="0">
+          <div class="card-icon" style="background: rgba(249, 115, 22, 0.12)">
+            ⚛
+          </div>
+          <div class="card-title">Component-Based</div>
+          <div class="card-text">
+            Build encapsulated components that manage their own state, then
+            compose them into complex UIs. Each component is an independent,
+            reusable piece of your interface.
+          </div>
+        </div>
+        <div class="card" data-delay="100">
+          <div class="card-icon" style="background: rgba(124, 58, 237, 0.12)">
+            ⚡
+          </div>
+          <div class="card-title">Virtual DOM</div>
+          <div class="card-text">
+            React creates a virtual representation of your UI in memory. When
+            state changes, it efficiently updates only what actually changed —
+            blazingly fast renders.
+          </div>
+        </div>
+        <div class="card" data-delay="200">
+          <div class="card-icon" style="background: rgba(249, 115, 22, 0.12)">
+            🔄
+          </div>
+          <div class="card-title">Declarative UI</div>
+          <div class="card-text">
+            Describe what your UI should look like for any given state. React
+            handles all DOM manipulation automatically, making your code
+            predictable and easy to debug.
+          </div>
+        </div>
+        <div class="card" data-delay="300">
+          <div class="card-icon" style="background: rgba(124, 58, 237, 0.12)">
+            🪝
+          </div>
+          <div class="card-title">React Hooks</div>
+          <div class="card-text">
+            useState, useEffect, useContext — Hooks let you use state and
+            lifecycle features in functional components, making code cleaner and
+            far more composable.
+          </div>
+        </div>
+        <div class="card" data-delay="400">
+          <div class="card-icon" style="background: rgba(249, 115, 22, 0.12)">
+            📱
+          </div>
+          <div class="card-title">React Native</div>
+          <div class="card-text">
+            Learn once, write anywhere. Use React's component model to build
+            native iOS and Android apps that feel truly native — not hybrid web
+            wrappers.
+          </div>
+        </div>
+        <div class="card" data-delay="500">
+          <div class="card-icon" style="background: rgba(124, 58, 237, 0.12)">
+            🌐
+          </div>
+          <div class="card-title">Rich Ecosystem</div>
+          <div class="card-text">
+            Next.js, Redux, React Query, Tailwind, Framer Motion — React's
+            ecosystem is vast. Whatever you need, there's a battle-tested
+            solution ready to plug in.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glow-line"></div>
+
+    <!-- HISTORY OF REACT -->
+    <div id="history" class="section">
+      <div class="section-label">The Story</div>
+      <h2 class="section-title">History of React</h2>
+      <p class="section-desc">
+        From a Facebook internal tool to powering the world's biggest web
+        applications — the remarkable journey of React.
+      </p>
+
+      <div class="timeline">
+        <div class="tl-item" data-delay="0">
+          <div class="tl-dot"></div>
+          <div class="tl-year">2011 — The Birth</div>
+          <div class="tl-title">React is Born at Facebook</div>
+          <div class="tl-text">
+            Jordan Walke, a software engineer at Facebook, created an early
+            prototype called "FaxJS". Frustrated by the complexity of
+            maintaining Facebook's News Feed UI, he built a new approach to
+            rendering user interfaces using a component tree and virtual DOM
+            concept.
+          </div>
+        </div>
+
+        <div class="tl-item right" data-delay="100">
+          <div class="tl-dot"></div>
+          <div class="tl-year">2012 — Instagram Adoption</div>
+          <div class="tl-title">First External Use</div>
+          <div class="tl-text">
+            After Facebook acquired Instagram, React was adopted for
+            Instagram.com — the first external application to use it. This
+            validated that React could work beyond Facebook's internal ecosystem
+            and scale to real production apps.
+          </div>
+        </div>
+
+        <div class="tl-item" data-delay="200">
+          <div class="tl-dot"></div>
+          <div class="tl-year">2013 — Open Sourced</div>
+          <div class="tl-title">JSConf US Launch</div>
+          <div class="tl-text">
+            React was open-sourced at JSConf US in May 2013. The initial
+            reception was mixed — many developers were skeptical of JSX (HTML in
+            JavaScript) and the departure from traditional MVC patterns. Pete
+            Hunt's talk "Why did we build React?" helped win the community over.
+          </div>
+        </div>
+
+        <div class="tl-item right" data-delay="300">
+          <div class="tl-dot"></div>
+          <div class="tl-year">2015 — React Native</div>
+          <div class="tl-title">Mobile Revolution Begins</div>
+          <div class="tl-text">
+            Facebook released React Native at React.js Conf, bringing React's
+            component model to iOS and Android app development. This was a
+            game-changer — developers could now build truly native mobile apps
+            using JavaScript and React's paradigms.
+          </div>
+        </div>
+
+        <div class="tl-item" data-delay="400">
+          <div class="tl-dot"></div>
+          <div class="tl-year">2016 — React 15</div>
+          <div class="tl-title">Stability &amp; Growth</div>
+          <div class="tl-text">
+            React 15 brought massive performance improvements and better SVG
+            support. The ecosystem exploded — Redux, React Router, and dozens of
+            UI libraries emerged. React became the dominant frontend library,
+            overtaking Angular in popularity surveys.
+          </div>
+        </div>
+
+        <div class="tl-item right" data-delay="500">
+          <div class="tl-dot"></div>
+          <div class="tl-year">2017 — React 16 (Fiber)</div>
+          <div class="tl-title">The Fiber Rewrite</div>
+          <div class="tl-text">
+            React 16 introduced the complete internal rewrite known as "Fiber" —
+            a new reconciliation engine enabling incremental rendering. This
+            paved the way for async rendering, error boundaries, portals, and
+            fragments. A transformative leap in performance.
+          </div>
+        </div>
+
+        <div class="tl-item" data-delay="600">
+          <div class="tl-dot"></div>
+          <div class="tl-year">2019 — React 16.8</div>
+          <div class="tl-title">Hooks Change Everything</div>
+          <div class="tl-text">
+            The introduction of Hooks (useState, useEffect, useContext, etc.)
+            was arguably the biggest paradigm shift since React's launch. Hooks
+            allowed state and lifecycle management in functional components,
+            making class components largely obsolete.
+          </div>
+        </div>
+
+        <div class="tl-item right" data-delay="700">
+          <div class="tl-dot"></div>
+          <div class="tl-year">2022 — React 18</div>
+          <div class="tl-title">Concurrent React</div>
+          <div class="tl-text">
+            React 18 shipped concurrent rendering features including automatic
+            batching, Suspense improvements, and new hooks like useTransition
+            and useDeferredValue. The new root API and streaming SSR with React
+            Server Components set the stage for the next era.
+          </div>
+        </div>
+
+        <div class="tl-item" data-delay="800">
+          <div class="tl-dot"></div>
+          <div class="tl-year">2024–Present</div>
+          <div class="tl-title">React 19 &amp; Server Components</div>
+          <div class="tl-text">
+            React 19 arrives with stable React Server Components, the new use()
+            hook, Actions, and form integration. Next.js and other
+            meta-frameworks have deeply integrated these features, making React
+            the backbone of modern full-stack JavaScript development.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glow-line"></div>
+
+    <!-- CREATOR -->
+    <div id="creator" class="section">
+      <div class="section-label">The Visionary</div>
+      <h2 class="section-title">The Person Behind React</h2>
+      <p class="section-desc">
+        Meet Jordan Walke — the Facebook engineer whose frustration with complex
+        UIs sparked a revolution in frontend development.
+      </p>
+
+      <div class="bio-card">
+        <div>
+          <img
+            src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTi52_uUsPOFCxIFKBWTuaYnBn6bOaOEzTs_w&s"
+            alt="jordarn walke image"
+          />
+        </div>
+        <div>
+          <div class="bio-name">Jordan Walke</div>
+          <div class="bio-role">
+            Creator of React · Software Engineer at Meta (Facebook)
+          </div>
+          <p class="bio-text">
+            Jordan Walke grew up fascinated by programming and studied Computer
+            Science, developing a deep interest in functional programming
+            paradigms — particularly the ML family of languages. This background
+            heavily influenced React's design philosophy.
+          </p>
+          <p class="bio-text">
+            While working at Facebook as a software engineer around 2011, Walke
+            became increasingly frustrated with how difficult it was to maintain
+            the News Feed's complex, ever-changing UI. Traditional MVC
+            approaches were causing cascading updates and unpredictable state —
+            so he experimented with a radically different idea.
+          </p>
+          <p class="bio-text">
+            Drawing inspiration from XHP (Facebook's PHP component system) and
+            functional programming principles, Walke built "FaxJS" — an early
+            prototype that would become React. His key insight was treating UI
+            as a pure function of state, and using a virtual DOM to batch and
+            minimize real DOM mutations.
+          </p>
+          <p class="bio-text">
+            After React was open-sourced in 2013 to a skeptical community, Walke
+            continued developing the library and evangelizing its ideas. He
+            later departed Facebook and has since worked on other projects
+            including ReasonML (now Rescript) — a typed functional language that
+            compiles to JavaScript, continuing his exploration of the ideas that
+            shaped React.
+          </p>
+          <div style="margin-top: 20px">
+            <span class="bio-tag">Functional Programming</span>
+            <span class="bio-tag">React Creator</span>
+            <span class="bio-tag">ReasonML / Rescript</span>
+            <span class="bio-tag">Meta / Facebook Alumni</span>
+            <span class="bio-tag">Open Source Pioneer</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pete Hunt callout -->
+      <div
+        style="
+          max-width: 900px;
+          margin: 40px auto 0;
+          background: var(--surface2);
+          border: 1px solid var(--border);
+          border-radius: 20px;
+          padding: 36px;
+          display: grid;
+          grid-template-columns: auto 1fr;
+          gap: 28px;
+          align-items: center;
+        "
+      >
+        <div
+          style="
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--orange), var(--purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            flex-shrink: 0;
+          "
+        >
+          🎤
+        </div>
+        <div>
+          <div
+            style="
+              font-size: 1.1rem;
+              font-weight: 700;
+              margin-bottom: 6px;
+              color: #fff;
+            "
+          >
+            Pete Hunt — The Evangelist
+          </div>
+          <div
+            style="
+              font-size: 0.85rem;
+              color: var(--orange);
+              margin-bottom: 12px;
+              letter-spacing: 1px;
+            "
+          >
+            Early React Core Team · JSConf 2013
+          </div>
+          <div
+            style="font-size: 0.9rem; color: var(--text2); line-height: 1.75"
+          >
+            Pete Hunt was instrumental in bringing React to the world. As an
+            early member of the React team, he delivered the landmark "Why did
+            we build React?" talk at JSConf 2013 that converted a skeptical
+            developer community. He championed the unconventional ideas — like
+            JSX and one-way data flow — that defined React's philosophy.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glow-line"></div>
+
+    <!-- CODE -->
+    <div id="code" class="section">
+      <div class="section-label">Example</div>
+      <h2 class="section-title">Elegant by Design</h2>
+      <p class="section-desc">
+        See how little code it takes to build something powerful and interactive
+        with React.
+      </p>
+
+      <div class="code-showcase">
+        <div class="code-topbar">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+          <div class="code-filename">Counter.jsx</div>
+        </div>
+        <div class="code-body">
+          <span class="kw">import</span>
+          <span class="plain">{ useState, useEffect } </span
+          ><span class="kw">from</span> <span class="str">'react'</span
+          ><span class="plain">;</span><br /><br />
+          <span class="kw">function</span> <span class="fn">Counter</span
+          ><span class="plain">() {</span><br />
+          <span class="plain">&nbsp;&nbsp;</span><span class="kw">const</span>
+          <span class="plain">[count, setCount] = </span
+          ><span class="fn">useState</span><span class="plain">(0);</span><br />
+          <span class="plain">&nbsp;&nbsp;</span><span class="kw">const</span>
+          <span class="plain">[label, setLabel] = </span
+          ><span class="fn">useState</span><span class="plain">(</span
+          ><span class="str">'Click me!'</span><span class="plain">);</span
+          ><br /><br />
+          <span class="cm">&nbsp;&nbsp;// Side-effect on count change</span
+          ><br />
+          <span class="plain">&nbsp;&nbsp;</span
+          ><span class="fn">useEffect</span><span class="plain">(() => {</span
+          ><br />
+          <span class="plain">&nbsp;&nbsp;&nbsp;&nbsp;document.title = </span
+          ><span class="str">`Count: ${count}`</span><span class="plain">;</span
+          ><br />
+          <span class="plain">&nbsp;&nbsp;&nbsp;&nbsp;</span
+          ><span class="fn">setLabel</span
+          ><span class="plain">(count > 10 ? </span
+          ><span class="str">'On fire! 🔥'</span> <span class="plain">:</span>
+          <span class="str">'Keep going!'</span><span class="plain">);</span
+          ><br />
+          <span class="plain">&nbsp;&nbsp;}, [count]);</span><br /><br />
+          <span class="kw">&nbsp;&nbsp;return</span> <span class="plain">(</span
+          ><br />
+          <span class="plain">&nbsp;&nbsp;&nbsp;&nbsp;</span
+          ><span class="tag">&lt;div</span> <span class="attr">className</span
+          ><span class="plain">=</span><span class="val">"card"</span
+          ><span class="tag">&gt;</span><br />
+          <span class="plain">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span
+          ><span class="tag">&lt;h2&gt;</span
+          ><span class="plain">Count: {count}</span
+          ><span class="tag">&lt;/h2&gt;</span><br />
+          <span class="plain">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span
+          ><span class="tag">&lt;p&gt;</span><span class="plain">{label}</span
+          ><span class="tag">&lt;/p&gt;</span><br />
+          <span class="plain">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span
+          ><span class="tag">&lt;button</span> <span class="attr">onClick</span
+          ><span class="plain">={() => </span><span class="fn">setCount</span
+          ><span class="plain">(c => c + 1)}</span><span class="tag">&gt;</span
+          ><br />
+          <span class="plain"
+            >&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Increment ⚡</span
+          ><br />
+          <span class="plain">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span
+          ><span class="tag">&lt;/button&gt;</span><br />
+          <span class="plain">&nbsp;&nbsp;&nbsp;&nbsp;</span
+          ><span class="tag">&lt;/div&gt;</span><br />
+          <span class="plain">&nbsp;&nbsp;);</span><br />
+          <span class="plain">}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glow-line"></div>
+
+    <!-- PRESENTATION -->
+    <div id="presentation" class="section">
+      <div class="section-label">Resource</div>
+      <h2 class="section-title">React Presentation</h2>
+      <p class="section-desc">
+        Dive deeper into React concepts with this comprehensive presentation —
+        fully interactive, right here in your browser.
+      </p>
+
+      <div class="embed-wrap">
+        <div class="embed-title">📊 React Deep Dive — Interactive Slides</div>
+        <div class="embed-desc">
+          Covering React fundamentals, hooks, patterns and best practices
+        </div>
+        <iframe
+          class="embed-frame"
+          src="https://1drv.ms/w/c/0ed136290b513ea1/IQQlVYhNRoC_TL3ytNZws0ZCAS0hnj2A_MPyf2oUMxgNK3Y?em=2&wdStartOn=1"
+          frameborder="0"
+          title="React PowerPoint Presentation"
+          allowfullscreen
+        ></iframe>
+        <p style="margin-top: 14px; font-size: 12px; color: var(--text3)">
+          Powered by Microsoft Office Online
+        </p>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="foot-logo">⚛ React</div>
+      <p>
+        A library born from frustration, <span>grown through community</span>,
+        and loved by millions.
+      </p>
+      <p style="margin-top: 8px">
+        Created by Jordan Walke · Open Sourced by Facebook · Powered by the Web
+      </p>
+      <p style="margin-top: 20px; font-size: 0.78rem; color: var(--text3)">
+        © 2025 React Educational Website · Built with ❤️ and pure HTML/CSS/JS
+      </p>
+    </footer>
+
+    <script>
+      // ── STARS
+      (function () {
+        const c = document.getElementById("stars-canvas");
+        const ctx = c.getContext("2d");
+        let W,
+          H,
+          stars = [];
+        function resize() {
+          W = c.width = window.innerWidth;
+          H = c.height = window.innerHeight;
+        }
+        function mk() {
+          return {
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: Math.random() * 1.4 + 0.2,
+            o: Math.random() * 0.8 + 0.1,
+            s: (Math.random() - 0.5) * 0.05,
+          };
+        }
+        resize();
+        for (let i = 0; i < 200; i++) stars.push(mk());
+        window.addEventListener("resize", resize);
+        function draw() {
+          ctx.clearRect(0, 0, W, H);
+          stars.forEach((s) => {
+            s.o += s.s;
+            if (s.o > 0.9 || s.o < 0.1) s.s *= -1;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,255,${s.o})`;
+            ctx.fill();
+          });
+          requestAnimationFrame(draw);
+        }
+        draw();
+      })();
+
+      // ── PARTICLES
+      (function () {
+        const container = document.getElementById("particles");
+        const colors = ["#f97316", "#fb923c", "#a855f7", "#7c3aed", "#c4b5fd"];
+        function mk() {
+          const el = document.createElement("div");
+          el.className = "particle";
+          const sz = Math.random() * 5 + 3;
+          el.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random() * 100}vw;background:${colors[Math.floor(Math.random() * colors.length)]};animation-duration:${Math.random() * 10 + 8}s;animation-delay:${Math.random() * 10}s;`;
+          container.appendChild(el);
+          el.addEventListener("animationend", () => {
+            el.remove();
+            mk();
+          });
+        }
+        for (let i = 0; i < 20; i++) mk();
+      })();
+
+      // ── TYPEWRITER
+      (function () {
+        const words = ["React", "Next.js", "Hooks", "Fiber", "Magic"];
+        let wi = 0,
+          ci = 0,
+          del = false;
+        const el = document.getElementById("typed-word");
+        function type() {
+          const w = words[wi];
+          if (!del) {
+            el.textContent = w.slice(0, ++ci);
+            if (ci === w.length) {
+              del = true;
+              setTimeout(type, 1800);
+              return;
+            }
+          } else {
+            el.textContent = w.slice(0, --ci);
+            if (ci === 0) {
+              del = false;
+              wi = (wi + 1) % words.length;
+              setTimeout(type, 300);
+              return;
+            }
+          }
+          setTimeout(type, del ? 65 : 115);
+        }
+        setTimeout(type, 1000);
+      })();
+
+      // ── STAT COUNTERS
+      (function () {
+        const els = document.querySelectorAll("[data-target]");
+        const sfx = { 220: "K+", 50: "M+", 12: "", 99: "%" };
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                const el = e.target;
+                const target = +el.dataset.target;
+                const suffix = sfx[target] || "";
+                let cur = 0;
+                const step = target / 80;
+                const t = setInterval(() => {
+                  cur = Math.min(cur + step, target);
+                  el.textContent = Math.floor(cur) + suffix;
+                  if (cur >= target) clearInterval(t);
+                }, 20);
+                io.unobserve(el);
+              }
+            });
+          },
+          { threshold: 0.5 },
+        );
+        els.forEach((el) => io.observe(el));
+      })();
+
+      // ── CARD REVEAL
+      (function () {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                const delay = e.target.dataset.delay || 0;
+                setTimeout(() => e.target.classList.add("visible"), +delay);
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { threshold: 0.12 },
+        );
+        document.querySelectorAll(".card").forEach((c) => io.observe(c));
+      })();
+
+      // ── TIMELINE REVEAL
+      (function () {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                const delay = e.target.dataset.delay || 0;
+                setTimeout(() => e.target.classList.add("visible"), +delay);
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { threshold: 0.1 },
+        );
+        document.querySelectorAll(".tl-item").forEach((el) => io.observe(el));
+      })();
+    </script>
+  </body>
+</html>
